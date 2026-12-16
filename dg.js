@@ -57,6 +57,7 @@ window.DGUI=(function(){
    {selector:".hid",style:{display:"none"}},
    {selector:".dim",style:{opacity:.22}},
    {selector:"node.hl",style:{"border-color":C.accent,"border-width":3.5}},
+   {selector:"node:selected",style:{"border-color":C.accent,"border-width":3.5,"overlay-color":C.accent,"overlay-opacity":.14,"overlay-padding":4}},
    {selector:"edge.hl",style:{"line-color":C.accent,"target-arrow-color":C.accent,"source-arrow-color":C.accent,width:2.6,color:C.accent}}
   ];
  }
@@ -83,12 +84,12 @@ window.DGUI=(function(){
  function mountGraph(d){
   const el=root.querySelector("#dgc");el.innerHTML="";
   collapsed=new Set();
-  cy=cytoscape({container:el,elements:elements(d),style:styles(),wheelSensitivity:.25,minZoom:.15,maxZoom:3.2,boxSelectionEnabled:false,layout:{name:"preset"}});
+  cy=cytoscape({container:el,elements:elements(d),style:styles(),wheelSensitivity:.25,minZoom:.15,maxZoom:3.2,boxSelectionEnabled:true,layout:{name:"preset"}});
   if(d.lay&&d.lay.preset){cy.nodes().forEach(n=>{if(n.data("x")!=null)n.position({x:n.data("x"),y:n.data("y")})});cy.fit(cy.elements(),30)}else cy.layout(layoutOpts(d,false,true)).run();
   if(d.type==="tree"){
-   cy.on("tap","node",ev=>{const n=ev.target,id=n.id();if(!n.data("kids"))return;collapsed.has(id)?collapsed.delete(id):collapsed.add(id);applyCollapse(d);relayout(d,true)});
+   cy.on("tap","node",ev=>{if(ev.originalEvent&&ev.originalEvent.shiftKey)return;const n=ev.target,id=n.id();if(!n.data("kids"))return;collapsed.has(id)?collapsed.delete(id):collapsed.add(id);applyCollapse(d);relayout(d,true)});
   }else{
-   cy.on("tap","node",ev=>{const n=ev.target;cy.elements().removeClass("hl dim");const nb=n.closedNeighborhood();cy.elements().not(nb).addClass("dim");nb.addClass("hl");n.removeClass("dim")});
+   cy.on("tap","node",ev=>{if(ev.originalEvent&&ev.originalEvent.shiftKey)return;const n=ev.target;cy.elements().removeClass("hl dim");const nb=n.closedNeighborhood();cy.elements().not(nb).addClass("dim");nb.addClass("hl");n.removeClass("dim")});
   }
   cy.on("tap",ev=>{if(ev.target===cy)cy.elements().removeClass("hl dim")});
   cy.on("mouseover","node",()=>{el.style.cursor="grab"});cy.on("mouseout","node",()=>{el.style.cursor=""});
@@ -133,7 +134,7 @@ window.DGUI=(function(){
   if(d.type==="seq"){t.innerHTML=`<span class="muted">Prechádzaj správy krok po kroku.</span><button class="chip" data-dga="full">Celá obrazovka</button><button class="chip" data-dga="png">Obrázok</button>`;return}
   t.innerHTML=`<button class="chip" data-dga="in" aria-label="Priblížiť">＋</button><button class="chip" data-dga="out" aria-label="Oddialiť">－</button><button class="chip" data-dga="fit">Prispôsobiť</button><button class="chip" data-dga="lay">Rozložiť znova</button>`+
    (d.type==="tree"?`<button class="chip" data-dga="coll">Zbaliť</button><button class="chip" data-dga="exp">Rozbaliť všetko</button>`:"")+`<button class="chip" data-dga="full">Celá obrazovka</button><button class="chip" data-dga="png">Obrázok</button>`+
-   `<span class="muted dghint">${d.type==="tree"?"Klikni na vetvu: zbalí sa alebo rozbalí. Uzly môžeš ťahať.":"Uzly môžeš ťahať, klikni na uzol pre zvýraznenie súvislostí."}</span>`;
+   `<span class="muted dghint">${d.type==="tree"?"Klikni na vetvu: zbalí sa alebo rozbalí. Uzly môžeš ťahať, Shift + ťahanie ich označí viac naraz.":"Uzly môžeš ťahať, Shift + ťahanie ich označí viac naraz, klikni na uzol pre zvýraznenie súvislostí."}</span>`;
  }
  function show(){
   const L=D.lect[ST.l];if(ST.i>=L.ids.length)ST.i=0;
@@ -146,7 +147,7 @@ window.DGUI=(function(){
   const cv=root.querySelector("#dgc");cv.style.height=(ST.h&&d.type!=="seq")?ST.h+"px":"";
   tools(d);
   if(d.type==="seq")mountSeq(d);else mountGraph(d);
-  const hint=d.type==="seq"?"":`<p class="muted dghint">${d.type==="tree"?"Klikni na vetvu: zbalí sa alebo rozbalí. Uzly môžeš ťahať, koliesko alebo dva prsty približujú.":"Uzly môžeš ťahať, koliesko alebo dva prsty približujú. Klikni na uzol pre zvýraznenie súvislostí."}</p>`;
+  const hint=d.type==="seq"?"":`<p class="muted dghint">${d.type==="tree"?"Klikni na vetvu: zbalí sa alebo rozbalí. Uzly môžeš ťahať, koliesko alebo dva prsty približujú. Shift + ťahanie označí viac uzlov, potom ich presunieš spolu.":"Uzly môžeš ťahať, koliesko alebo dva prsty približujú. Shift + ťahanie označí viac uzlov, potom ich presunieš spolu. Klikni na uzol pre zvýraznenie súvislostí."}</p>`;
   root.querySelector(".dgnotes").innerHTML=hint+(d.notes&&d.notes.length?`<ul>${d.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:"");
  }
  function setFull(on){
@@ -195,7 +196,7 @@ window.DGUI=(function(){
  function onChange(e){if(root&&e.target.classList&&e.target.classList.contains("dgsel")&&root.contains(e.target)){ST.i=+e.target.value;show()}}
  function mount(r){
   destroy();root=r;colors();
-  if(!window.__dgBound){document.addEventListener("click",onClick);document.addEventListener("change",onChange);document.addEventListener("pointerdown",startResize);document.addEventListener("keydown",onKey);window.__dgBound=true}
+  if(!window.__dgBound){document.addEventListener("click",onClick);document.addEventListener("change",onChange);document.addEventListener("pointerdown",startResize);document.addEventListener("keydown",onKey);document.addEventListener("mousedown",e=>{if(cy)cy.nodes(":parent")[e.shiftKey||e.ctrlKey||e.metaKey?"panify":"unpanify"]()},true);window.__dgBound=true}
   r.innerHTML=ui();show();
  }
  function destroy(){if(cy){try{cy.destroy()}catch(e){}cy=null}root=null;document.body.style.overflow="";document.querySelectorAll(".dlb").forEach(x=>x.remove())}
