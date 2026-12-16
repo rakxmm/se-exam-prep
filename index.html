@@ -966,20 +966,20 @@ function topChips(cur,attr){return `<div class="row" role="group" aria-label="T�
 function vKviz(){
  if(!Q.order.length&&!Q.inited){Q.inited=1;qReset()}
  const bad=MC.filter((_,i)=>{const r=S.mc[mcId(i)];return r&&r.last===0}).length;
- const head=`<h2>Kvíz</h2><p class="muted">1 až 3 správne odpovede. Otázka je buď dobre, alebo zle, bez čiastkových bodov. Klávesy 1-4 vyberajú, Enter kontroluje.</p>${topChips(Q.top,"data-qt")}
+ const head=`<h2>Kvíz</h2><p class="muted">1 až 3 správne odpovede. Každá otázka je za 1 bod, buď dobre, alebo zle. Klávesy 1-4 vyberajú, Enter kontroluje.</p>${topChips(Q.top,"data-qt")}
  <div class="row" style="margin:10px 0 4px"><button class="chip" id="qreal" aria-pressed="${Q.real}">Len otázky zo skúšok</button><button class="chip" id="qbad" aria-pressed="${Q.onlyBad}">Len chybné (${bad})</button><span class="stat">Toto kolo: <b>${Q.pts} / ${Q.max} b${pc(Q.pts,Q.max)}</b></span></div>`;
  if(!Q.order.length)return `<div class="sheet">${head}<div class="okbox">${Q.onlyBad?"Nemáš žiadne chybné otázky. Výborne!":"V tejto téme nie sú otázky. Vypni filter „Len otázky zo skúšok“."}</div></div>`;
  if(Q.pos>=Q.order.length)return `<div class="sheet">${head}<div class="okbox"><b>Koniec kola.</b> ${Q.pts} / ${Q.max} bodov${pc(Q.pts,Q.max)}.</div><div class="row"><button class="btn pri" id="qagain">Nové kolo</button></div></div>`;
  const i=Q.order[Q.pos],q=mcv(Q,i);
  const opts=q[2].map((o,k)=>{let cls="";if(Q.checked){const c=q[3].includes(k),s=Q.sel.has(k);cls=c?(s?"good":"miss"):(s?"bad":"")}
   return `<button class="opt ${cls}" data-o="${k}" aria-pressed="${Q.sel.has(k)}"${Q.checked?" disabled":""}><span class="ltr">${L[k]}</span><span>${esc(o)}</span></button>`}).join("");
- let fb="";if(Q.checked){const p=mcPts(q,Q.sel),mx=q[3].length;fb=`<div class="${p===mx?"okbox":"note"}"><b>${p===mx?"Dobre":"Zle"}, ${p} / ${mx} b.</b> Správne: ${q[3].map(k=>L[k]).join(", ")}. ${esc(q[4])}</div>`}
+ let fb="";if(Q.checked){const ok=mcPts(q,Q.sel)>0;fb=`<div class="${ok?"okbox":"note"}"><b>${ok?"Dobre, 1":"Zle, 0"} / 1 b.</b> Správne: ${q[3].map(k=>L[k]).join(", ")}. ${esc(q[4])}</div>`}
  return `<div class="sheet">${head}
  <div class="qcard"><div class="row" style="justify-content:space-between"><span class="row" style="gap:6px"><span class="tag">${q[0]}, ${TN[q[0]]}</span>${realBadge(q[5])}</span><span class="muted" style="font-size:14px">${Q.pos+1} / ${Q.order.length}</span></div>
  <p class="qtxt">${esc(q[1])}</p>
  <div class="opts">${opts}</div>${fb}
  <div class="row" style="margin-top:12px">${Q.checked?'<button class="btn pri" id="qnext">Ďalšia otázka</button>':'<button class="btn pri" id="qcheck"'+(Q.sel.size?"":" disabled")+'>Skontrolovať</button>'}</div></div></div>`}
-function qCheck(){const i=Q.order[Q.pos],q=mcv(Q,i);const p=mcPts(q,Q.sel),ok=p===q[3].length;const r=S.mc[mcId(i)]||{ok:0,bad:0};ok?r.ok++:r.bad++;r.last=ok?1:0;S.mc[mcId(i)]=r;save();Q.checked=true;Q.pts+=p;Q.max+=q[3].length;render()}
+function qCheck(){const i=Q.order[Q.pos],q=mcv(Q,i);const p=mcPts(q,Q.sel),ok=p===q[3].length;const r=S.mc[mcId(i)]||{ok:0,bad:0};ok?r.ok++:r.bad++;r.last=ok?1:0;S.mc[mcId(i)]=r;save();Q.checked=true;Q.pts+=ok?1:0;Q.max+=1;render()}
 
 /* ---------- VPISOVANIE ---------- */
 let V={top:"all",real:true,order:[],pos:0,shown:false,ans:"",ticks:null};
