@@ -139,9 +139,9 @@ window.DGUI=(function(){
   const L=D.lect[ST.l];if(ST.i>=L.ids.length)ST.i=0;
   const d=cur();
   root.querySelectorAll(".dgl .chip").forEach((b,i)=>b.setAttribute("aria-pressed",i===ST.l));
-  root.querySelector(".dglname").innerHTML=`<b>${esc(L.name)}</b> · ${L.ids.length} diagramov`;
+  root.querySelector(".dglname").innerHTML=`<b>${esc(L.name)}</b>, ${L.ids.length} diagramov`;
   root.querySelectorAll(".dgsel").forEach(sel=>{sel.innerHTML=L.ids.map((id,i)=>`<option value="${i}">${i+1}. ${esc(D.d[id].title)}</option>`).join("");sel.value=ST.i});
-  const ft=root.querySelector(".dgftitle");if(ft){ft.textContent=L.tag+" · "+(ST.i+1)+"/"+L.ids.length+" · "+d.title;ft.title=d.title}
+  const ft=root.querySelector(".dgftitle");if(ft){ft.textContent=L.tag+", "+(ST.i+1)+"/"+L.ids.length+", "+d.title;ft.title=d.title}
   if(cy){cy.destroy();cy=null}
   const cv=root.querySelector("#dgc");cv.style.height=(ST.h&&d.type!=="seq")?ST.h+"px":"";
   tools(d);
