@@ -33,7 +33,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 .top .in{max-width:1080px;margin:0 auto;padding:12px max(4vw,14px) 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
 .top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}
 .top .sub{color:var(--mute);font-size:14px}
-nav{display:flex;gap:4px;overflow-x:auto;width:100%;margin-top:6px;scrollbar-width:thin;scrollbar-color:light-dark(rgba(0,0,0,.3),rgba(255,255,255,.35)) transparent}
+nav{display:flex;gap:4px;overflow-x:auto;width:100%;margin-top:6px;scrollbar-width:none}
+@media(hover:hover){nav#nav{scroll-snap-type:none}}
 nav a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px 11px;border-bottom:3px solid transparent;font-weight:500;font-size:15px;min-height:44px}
 nav a:hover{color:var(--ink)}
 nav a[aria-current=page]{color:var(--ink);border-color:var(--pen)}
@@ -1566,6 +1567,8 @@ window.centerNav=function(sm){if(!n)return;var c=n.querySelector('[aria-current=
 addEventListener('hashchange',function(){centerNav(true)});
 addEventListener('resize',function(){centerNav(false)});
 setTimeout(function(){centerNav(false)},0);
+// Mouse wheel over the nav scrolls it sideways; at either end the page scrolls as usual.
+if(n)n.addEventListener('wheel',function(e){if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;var d=e.deltaY*(e.deltaMode===1?16:1),max=n.scrollWidth-n.clientWidth;if(d<0?n.scrollLeft<=0:n.scrollLeft>=max-1)return;e.preventDefault();n.scrollLeft+=d},{passive:false});
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#nav a');if(a)setTimeout(function(){centerNav(true)},30)});
 })();
 </script>
